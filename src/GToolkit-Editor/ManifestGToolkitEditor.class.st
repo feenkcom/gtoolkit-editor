@@ -24,7 +24,7 @@ ManifestGToolkitEditor class >> mustOnlyDependOn [
 		'Bloc-Compositor'.
 		'Bloc'.
 		'Beacon-Core'.
-		'Beacon-ExtraSignals'.
+		'Beacon-Signals'.
 		'Announcements-Core'.
 		'Collections-Native'.
 		'Collections-Sequenceable'.

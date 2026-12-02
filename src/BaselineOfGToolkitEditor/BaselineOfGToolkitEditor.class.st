@@ -26,19 +26,19 @@ BaselineOfGToolkitEditor >> baseline: spec [
 	spec for: #'common' do: [
 		spec
 			baseline: 'GToolkitPhlowForRust' with: [
-				spec repository: 'github://feenkcom/gt4phlow-rs:v0.6.23/src' ].
+				spec repository: 'github://feenkcom/gt4phlow-rs:v0.6.24/src' ].
 		spec
 			baseline: 'Brick' with: [
-				spec repository: 'github://feenkcom/Brick:v0.9.204/src' ].
+				spec repository: 'github://feenkcom/Brick:v0.9.205/src' ].
 		spec
 			baseline: 'GToolkitCompleter' with: [
-				spec repository: 'github://feenkcom/gtoolkit-completer:v0.9.207/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-completer:v0.9.208/src' ].
 		spec
 			baseline: 'GToolkitPhlow' with: [
-				spec repository: 'github://feenkcom/gtoolkit-phlow:v0.9.243/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-phlow:v0.9.244/src' ].
 		spec
 			baseline: 'Winit' with: [
-				spec repository: 'github://feenkcom/gtoolkit-glutin:v0.8.167/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-glutin:v0.8.168/src' ].
 
 		spec package: 'GToolkit-Editor' with: [
 			spec requires: #(#GToolkitPhlowForRust #Brick #GToolkitCompleter #GToolkitPhlow #Winit) ].

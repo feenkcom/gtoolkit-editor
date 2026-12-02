@@ -148,11 +148,11 @@ GtTextEditorTimelineRecorderExamples >> recordsTheStylingRoundTripOfAnEditor [
 	theEntries := aRecorder timelineFor: aScripter element.
 	theNames := theEntries collect: [ :each | each name ].
 
-	self assert: (theNames includes: 'GtTextEditorTextSetSignal').
-	self assert: (theNames includes: 'GtTextEditorStylingRequestedSignal').
+	self assert: (theNames includes: #GtTextEditorTextSetSignal).
+	self assert: (theNames includes: #GtTextEditorStylingRequestedSignal).
 	self
 		assert: (theEntries anySatisfy: [ :each |
-				each name = 'GtTextEditorStylingRequestedSignal'
+				each name = #GtTextEditorStylingRequestedSignal
 					and: [ each signal documentId isNotNil ] ]).
 	^ aRecorder
 ]

@@ -31,6 +31,27 @@ GtTextEditorFontsExamples >> characterCount [
 	^ 200
 ]
 
+{ #category : 'examples' }
+GtTextEditorFontsExamples >> defaultFontTextConvertsForRustEditor [
+	<gtExample>
+	<return: #BlText>
+	| aFont aText |
+	aFont := BlFont new
+			familyName: 'Source Code Pro';
+			fontSize: 24;
+			yourself.
+	aText := 'Font size' asRopedText.
+	aText defaultFont: (BlThemeableFont font: aFont).
+	(aText from: 6 to: 9)
+		fontName: 'Source Sans Pro';
+		fontSize: 17.
+	aText
+		asGtTextEditorText: GtTextEditorAttributesRegistry new
+		forTheme: BlTheme default
+		during: [ :anExternalText | self assert: anExternalText asString equals: aText asString ].
+	^ aText
+]
+
 { #category : 'accessing - parameters' }
 GtTextEditorFontsExamples >> fontSize [
 	^ 20
@@ -95,6 +116,26 @@ GtTextEditorFontsExamples >> measurementWidth [
 GtTextEditorFontsExamples >> narrowText [
 	"A run of the narrowest common glyph."
 	^ String new: self characterCount withAll: $i
+]
+
+{ #category : 'support' }
+GtTextEditorFontsExamples >> selectionStateOf: anEditor [
+	| aSelection polls |
+	anEditor
+		selectedStringAndIntervalDo: [ :aString :anInterval :aSize :aDocumentId | 
+			aSelection := {aString.
+					anInterval.
+					aDocumentId} ]
+		orCursorPositionDo: [ :aPosition | aSelection := {aPosition} ].
+	polls := 0.
+	[ aSelection isNil and: [ polls < 200 ] ]
+		whileTrue: [ anEditor pollEditorMessages.
+			(Delay forMilliseconds: 10) wait.
+			polls := polls + 1 ].
+	self
+		assert: aSelection notNil
+		description: [ 'Reading the editor selection did not complete' ].
+	^ aSelection
 ]
 
 { #category : 'examples' }
@@ -164,6 +205,61 @@ GtTextEditorFontsExamples >> theTwoBundledFamiliesLayOutDifferently [
 			, ', which is what would happen if neither family resolved and both fell back to the '
 			, 'same font.' ].
 	^ { codeHeight. sansHeight }
+]
+
+{ #category : 'examples' }
+GtTextEditorFontsExamples >> themeChangePreservesTheNativeSelection [
+	<gtExample>
+	<return: #GtTextEditorElement>
+	| aLightTheme aDarkTheme anEditor aHandle aSelection aSmallHeight |
+	aLightTheme := BrGlamorousLightTheme new.
+	aDarkTheme := BrGlamorousDarkTheme new.
+	aDarkTheme editor
+		defaultCodeFont: (BlFont new
+				familyName: 'Source Code Pro';
+				fontSize: 32;
+				yourself).
+	anEditor := GtTextEditorElement new
+			theme: aLightTheme;
+			defaultFont: aLightTheme editor defaultCodeFont;
+			text: self wideText asRopedText;
+			yourself.
+	anEditor selectAll.
+	aSelection := self selectionStateOf: anEditor.
+	self assert: aSelection size equals: 3.
+	self assert: aSelection first equals: self wideText.
+	aHandle := anEditor privateEditorHandle.
+	aHandle
+		measureWidth: self measurementWidth
+		top: nil
+		height: nil.
+	aSmallHeight := self
+			waitForHeightOf: aHandle
+			satisfying: [ :aHeight | aHeight > 0.0 ].
+	anEditor theme: aDarkTheme.
+	aHandle
+		measureWidth: self measurementWidth
+		top: nil
+		height: nil.
+	self waitForHeightOf: aHandle satisfying: [ :aHeight | aHeight > aSmallHeight ].
+	self assert: (self selectionStateOf: anEditor) equals: aSelection.
+	self assert: anEditor unstyledText asRopedText asString equals: self wideText.
+	^ anEditor
+]
+
+{ #category : 'support' }
+GtTextEditorFontsExamples >> waitForHeightOf: aHandle satisfying: aCondition [
+	| aHeight polls |
+	aHeight := aHandle height.
+	polls := 0.
+	[ (aCondition value: aHeight) not and: [ polls < 200 ] ]
+		whileTrue: [ (Delay forMilliseconds: 10) wait.
+			polls := polls + 1.
+			aHeight := aHandle height ].
+	self
+		assert: (aCondition value: aHeight)
+		description: [ 'The editor did not reach the expected height' ].
+	^ aHeight
 ]
 
 { #category : 'accessing - parameters' }

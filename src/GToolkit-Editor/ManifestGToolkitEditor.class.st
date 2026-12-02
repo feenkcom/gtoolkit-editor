@@ -12,10 +12,9 @@ Class {
 { #category : 'accessing' }
 ManifestGToolkitEditor class >> mustOnlyDependOn [
 	^ {'Brick-Editor'.
-		'Brick-Glamorous'.
-		'Brick-List-Ungrouped'.
 		'Brick'.
 		'Brick-Core'.
+		'Brick-Theme'.
 		'Bloc-Text'.
 		'Bloc-Text-Rope'.
 		'BlocPac-PullAndSlide'.
@@ -23,8 +22,8 @@ ManifestGToolkitEditor class >> mustOnlyDependOn [
 		'Bloc-Layout'.
 		'Bloc-Compositor'.
 		'Bloc'.
-		'Beacon-Core'.
-		'Beacon-ExtraSignals'.
+		'Beacon-Loggers'.
+		'Beacon-Signals'.
 		'Announcements-Core'.
 		'Collections-Native'.
 		'Collections-Sequenceable'.

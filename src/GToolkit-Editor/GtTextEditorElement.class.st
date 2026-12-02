@@ -187,6 +187,24 @@ GtTextEditorElement >> addHighlight: aBrTextHighlight overRange: aGtTextEditorRa
 			editorHandle addHighlight: externalHighlight overRange: aGtTextEditorRange ]
 ]
 
+{ #category : 'private' }
+GtTextEditorElement >> applyDefaultFont: aFont [
+	| aBuilder |
+	aBuilder := BlTextFontAndStyleBuilder new.
+	aBuilder defaultFont: (aFont blocResolveFontForTheme: self theme).
+	self userData
+		at: #textEditorDefaultFontName
+		ifPresent: [ :aName | aBuilder defaultFamilyName: aName ].
+	self userData
+		at: #textEditorDefaultFontSize
+		ifPresent: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aBuilder ].
+	editorHandle
+		defaultFontName: aBuilder resolvedFontFamilyName;
+		defaultFontSize: aBuilder resolvedFontSize value.
+	self requestLayout.
+	self invalidate
+]
+
 { #category : 'api - attributes' }
 GtTextEditorElement >> attributesKindOf: anAppendingAttributeClass atRange: aBrTextCharacterRange [
 	"Find styled text attributes of kind.
@@ -249,12 +267,24 @@ GtTextEditorElement >> defaultCompletionStrategy [
 ]
 
 { #category : 'accessing' }
+GtTextEditorElement >> defaultFont: aFont [
+	| aFontSnapshot |
+	aFontSnapshot := aFont copy.
+	self userData at: #textEditorDefaultFont put: aFontSnapshot.
+	self applyDefaultFont: aFontSnapshot
+]
+
+{ #category : 'accessing' }
 GtTextEditorElement >> defaultFontName: aFontFamilyName [
+	self userData at: #textEditorDefaultFontName put: aFontFamilyName.
 	editorHandle defaultFontName: aFontFamilyName
 ]
 
 { #category : 'accessing' }
 GtTextEditorElement >> defaultFontSize: aFontSize [
+	self userData
+		at: #textEditorDefaultFontSize
+		put: (BlFontSizeDefaultAttribute size: aFontSize).
 	editorHandle defaultFontSize: aFontSize
 ]
 
@@ -335,6 +365,17 @@ GtTextEditorElement >> extendSelectionToLineStart [
 { #category : 'api - selection' }
 GtTextEditorElement >> extendSelectionUp [
 	editorHandle extendSelectionUp
+]
+
+{ #category : 'accessing' }
+GtTextEditorElement >> fontSizeProperty: aProperty [
+	self userData
+		at: #textEditorDefaultFontSize
+		put: aProperty asDefaultFontSizeAttribute.
+	self userData
+		at: #textEditorDefaultFont
+		ifPresent: [ :aFont | self applyDefaultFont: aFont ]
+		ifAbsent: [ editorHandle defaultFontSize: aProperty fontSize value ]
 ]
 
 { #category : 'gt - extensions' }
@@ -1203,6 +1244,14 @@ GtTextEditorElement >> onTextInputEvent: anEvent [
 GtTextEditorElement >> onTextStyledEvent: anEvent [
 	anEvent afterAction value: anEvent text.
 	self styledText: anEvent text
+]
+
+{ #category : 'hooks' }
+GtTextEditorElement >> onThemeChanged [
+	self userData
+		at: #textEditorDefaultFont
+		ifPresent: [ :aFont | self applyDefaultFont: aFont ].
+	super onThemeChanged
 ]
 
 { #category : 'painting' }

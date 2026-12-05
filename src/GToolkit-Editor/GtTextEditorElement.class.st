@@ -205,6 +205,12 @@ GtTextEditorElement >> applyDefaultFont: aFont [
 	self invalidate
 ]
 
+{ #category : 'private' }
+GtTextEditorElement >> applyDefaultForeground: aPaint [
+	editorHandle defaultForeground: (aPaint blocResolveColorForTheme: self theme).
+	self invalidate
+]
+
 { #category : 'api - attributes' }
 GtTextEditorElement >> attributesKindOf: anAppendingAttributeClass atRange: aBrTextCharacterRange [
 	"Find styled text attributes of kind.
@@ -289,8 +295,9 @@ GtTextEditorElement >> defaultFontSize: aFontSize [
 ]
 
 { #category : 'accessing' }
-GtTextEditorElement >> defaultForeground: aColor [
-	editorHandle defaultForeground: aColor
+GtTextEditorElement >> defaultForeground: aPaint [
+	self userData at: #textEditorDefaultForeground put: aPaint.
+	self applyDefaultForeground: aPaint
 ]
 
 { #category : 'styling' }
@@ -1251,6 +1258,11 @@ GtTextEditorElement >> onThemeChanged [
 	self userData
 		at: #textEditorDefaultFont
 		ifPresent: [ :aFont | self applyDefaultFont: aFont ].
+	self userData
+		at: #textEditorDefaultForeground
+		ifPresent: [ :aPaint | self applyDefaultForeground: aPaint ].
+	(styler notNil and: [ styler affectsText ])
+		ifTrue: [ self requestManualStyling ].
 	super onThemeChanged
 ]
 

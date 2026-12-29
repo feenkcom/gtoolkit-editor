@@ -1,9 +1,9 @@
 {
 	"repositories" : {
-		"github://feenkcom/Brick/src" : "v0.9.240",
+		"github://feenkcom/Brick/src" : "v0.9.241",
 		"github://feenkcom/gt4phlow-rs/src" : "v0.6.27",
-		"github://feenkcom/gtoolkit-phlow/src" : "v0.9.283",
-		"github://feenkcom/gtoolkit-completer/src" : "v0.9.243",
+		"github://feenkcom/gtoolkit-phlow/src" : "v0.9.284",
+		"github://feenkcom/gtoolkit-completer/src" : "v0.9.244",
 		"github://feenkcom/gtoolkit-glutin/src" : "v0.8.172"
 	}
 }

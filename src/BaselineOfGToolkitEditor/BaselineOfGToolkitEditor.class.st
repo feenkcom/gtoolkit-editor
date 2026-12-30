@@ -35,7 +35,7 @@ BaselineOfGToolkitEditor >> baseline: spec [
 				spec repository: 'github://feenkcom/gtoolkit-completer:v0.9.245/src' ].
 		spec
 			baseline: 'GToolkitPhlow' with: [
-				spec repository: 'github://feenkcom/gtoolkit-phlow:v0.9.285/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-phlow:v0.9.286/src' ].
 		spec
 			baseline: 'Winit' with: [
 				spec repository: 'github://feenkcom/gtoolkit-glutin:v0.8.172/src' ].

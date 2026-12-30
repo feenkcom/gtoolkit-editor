@@ -189,7 +189,7 @@ GtTextEditorElement >> addHighlight: aBrTextHighlight overRange: aGtTextEditorRa
 
 { #category : 'private' }
 GtTextEditorElement >> applyDefaultFont: aFont [
-	| aBuilder |
+	| aBuilder isNameChanged isSizeChanged |
 	aBuilder := BlTextFontAndStyleBuilder new.
 	aBuilder defaultFont: (aFont blocResolveFontForTheme: self theme).
 	self userData
@@ -198,10 +198,10 @@ GtTextEditorElement >> applyDefaultFont: aFont [
 	self userData
 		at: #textEditorDefaultFontSize
 		ifPresent: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aBuilder ].
-	editorHandle
-		defaultFontName: aBuilder resolvedFontFamilyName;
-		defaultFontSize: aBuilder resolvedFontSize value.
-	self requestLayout.
+	isNameChanged := self sendDefaultFontName: aBuilder resolvedFontFamilyName.
+	isSizeChanged := self sendDefaultFontSize: aBuilder resolvedFontSize value.
+	(isNameChanged or: [ isSizeChanged ]) ifFalse: [ ^ self ].	"Not needed, as #onEditorLayoutReady: requests a layout when the extent changes.
+	https://github.com/feenkcom/gtoolkit-editor/issues/31"	"self requestLayout."
 	self invalidate
 ]
 
@@ -283,7 +283,7 @@ GtTextEditorElement >> defaultFont: aFont [
 { #category : 'accessing' }
 GtTextEditorElement >> defaultFontName: aFontFamilyName [
 	self userData at: #textEditorDefaultFontName put: aFontFamilyName.
-	editorHandle defaultFontName: aFontFamilyName
+	self sendDefaultFontName: aFontFamilyName
 ]
 
 { #category : 'accessing' }
@@ -291,7 +291,7 @@ GtTextEditorElement >> defaultFontSize: aFontSize [
 	self userData
 		at: #textEditorDefaultFontSize
 		put: (BlFontSizeDefaultAttribute size: aFontSize).
-	editorHandle defaultFontSize: aFontSize
+	self sendDefaultFontSize: aFontSize
 ]
 
 { #category : 'accessing' }
@@ -382,7 +382,7 @@ GtTextEditorElement >> fontSizeProperty: aProperty [
 	self userData
 		at: #textEditorDefaultFont
 		ifPresent: [ :aFont | self applyDefaultFont: aFont ]
-		ifAbsent: [ editorHandle defaultFontSize: aProperty fontSize value ]
+		ifAbsent: [ self sendDefaultFontSize: aProperty fontSize value ]
 ]
 
 { #category : 'gt - extensions' }
@@ -1268,7 +1268,10 @@ GtTextEditorElement >> onThemeChanged [
 
 { #category : 'painting' }
 GtTextEditorElement >> paintMeAndChildrenOn: aCompositorPainter offset: anOffset [
-	| viewportOffset textureExtent externalMethods  |
+	"An adornment's offset payload is not released explicitly: its layer passes it to the native side
+	only at composition time. It is auto released once garbage collected."
+
+	| viewportOffset textureExtent externalMethods |
 	self errorHandler
 		with: self
 		do: [ self paintOn: aCompositorPainter offset: anOffset ]
@@ -1281,13 +1284,10 @@ GtTextEditorElement >> paintMeAndChildrenOn: aCompositorPainter offset: anOffset
 	viewportOffset := 0 @ (viewportTop ifNil: [ 0.0 ]).
 
 	textureExtent := self extent - viewportOffset.
-	(textureExtent x > 10000
-		or: [ textureExtent y > 10000 ])
-			ifTrue: [ 
-				^ self ].
+	(textureExtent x > 10000 or: [ textureExtent y > 10000 ]) ifTrue: [ ^ self ].
 
 	externalMethods := GtTextEditorExternalMethods current.
-	
+
 	aCompositorPainter
 		pushLayer: (BlCompositionOffsetLayer new
 				offset: anOffset + viewportOffset;
@@ -1308,22 +1308,18 @@ GtTextEditorElement >> paintMeAndChildrenOn: aCompositorPainter offset: anOffset
 			aChildElement userData
 				at: #editorAdornmentId
 				ifPresent: [ :anAdornmentTag | 
-					| anAdornmentPayload |
-					anAdornmentPayload := GtTextEditorAdornmentDynamicOffsetPayload
-						fromEditorHandle: editorHandle
-						adornmentTag: anAdornmentTag.
-					[ aChildPainter
+					aChildPainter
 						pushLayer: (BlCompositionDynamicOffsetLayer new
-										setOffsetFn: externalMethods offsetFn
-										payload: anAdornmentPayload
-										cloneFn: externalMethods payloadCloneFn
-										freeFn: externalMethods payloadFreeFn)
+								setOffsetFn: externalMethods offsetFn
+								payload: (GtTextEditorAdornmentDynamicOffsetPayload
+										fromEditorHandle: editorHandle
+										adornmentTag: anAdornmentTag)
+								cloneFn: externalMethods payloadCloneFn
+								freeFn: externalMethods payloadFreeFn)
 						offset: aChildOffset - aChildElement position
 						bounds: self invalidationBounds
 						compositing: aChildElement compositingMode
-						thenPaint: [ :aNewPainter :aNewOffset |
-							aChildElement fullPaintOn: aNewPainter offset: aNewOffset ] ]
-					ensure: [ anAdornmentPayload release ] ] ]
+						thenPaint: [ :aNewPainter :aNewOffset | aChildElement fullPaintOn: aNewPainter offset: aNewOffset ] ] ]
 ]
 
 { #category : 'api - editing' }
@@ -1518,6 +1514,26 @@ GtTextEditorElement >> selectedStringAndIntervalDo: aSelectedTextBlock orCursorP
 						aTextSize. 
 						aDocumentId. 
 						aCaretOffset } ] ]
+]
+
+{ #category : 'private' }
+GtTextEditorElement >> sendDefaultFontName: aFontFamilyName [
+	<return: #Boolean>
+	(self userData at: #textEditorSentFontName ifAbsent: [ nil ]) = aFontFamilyName
+		ifTrue: [ ^ false ].
+	self userData at: #textEditorSentFontName put: aFontFamilyName.
+	editorHandle defaultFontName: aFontFamilyName.
+	^ true
+]
+
+{ #category : 'private' }
+GtTextEditorElement >> sendDefaultFontSize: aFontSize [
+	<return: #Boolean>
+	(self userData at: #textEditorSentFontSize ifAbsent: [ nil ]) = aFontSize
+		ifTrue: [ ^ false ].
+	self userData at: #textEditorSentFontSize put: aFontSize.
+	editorHandle defaultFontSize: aFontSize.
+	^ true
 ]
 
 { #category : 'styling' }

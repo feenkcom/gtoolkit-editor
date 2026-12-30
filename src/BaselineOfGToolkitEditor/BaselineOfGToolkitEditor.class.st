@@ -38,10 +38,13 @@ BaselineOfGToolkitEditor >> baseline: spec [
 				baseline: 'GToolkitPhlow'
 				with: [ spec repository: 'github://feenkcom/gtoolkit-phlow:main/src' ].
 			spec
+				baseline: 'GToolkitExamplesEngine'
+				with: [ spec repository: 'github://feenkcom/gtoolkit-examples:main/src' ].
+			spec
 				baseline: 'Winit'
 				with: [ spec repository: 'github://feenkcom/gtoolkit-glutin:main/src' ].
 			spec
 				package: 'GToolkit-Editor'
 				with: [ spec
-						requires: #('GToolkitPhlowForRust' 'Brick' 'GToolkitCompleter' 'GToolkitPhlow' 'Winit') ] ]
+						requires: #('GToolkitPhlowForRust' 'Brick' 'GToolkitCompleter' 'GToolkitPhlow' 'Winit' 'GToolkitExamplesEngine') ] ]
 ]

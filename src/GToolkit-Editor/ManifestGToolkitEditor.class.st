@@ -9,36 +9,37 @@ Class {
 	#tag : 'Manifest'
 }
 
-{ #category : 'accessing' }
+{ #category : 'dependencies' }
 ManifestGToolkitEditor class >> mustOnlyDependOn [
-	^ {'Brick-Editor'.
-		'Brick'.
-		'Brick-Core'.
-		'Brick-Theme'.
+	^ {
+		'Announcements-Core'.
+		'Beacon-Loggers'.
+		'Beacon-Signals'.
+		'Bloc'.
+		'Bloc-Compositor'.
+		'Bloc-Layout'.
+		'Bloc-Scripter'.
 		'Bloc-Text'.
 		'Bloc-Text-Rope'.
 		'BlocPac-PullAndSlide'.
-		'Bloc-Scripter'.
-		'Bloc-Layout'.
-		'Bloc-Compositor'.
-		'Bloc'.
-		'Beacon-Loggers'.
-		'Beacon-Signals'.
-		'Announcements-Core'.
+		'Brick'.
+		'Brick-Core'.
+		'Brick-Editor'.
+		'Brick-Theme'.
 		'Collections-Native'.
 		'Collections-Sequenceable'.
 		'Collections-Strings'.
+		'Collections-Support'.
 		'Collections-Unordered'.
 		'Collections-Weak'.
-		'Collections-Support'.
 		'Colors'.
 		'FFI-Kernel'.
 		'Futures'.
 		'GToolkit-Boxer'.
 		'GToolkit-Completer'.
+		'GToolkit-Examples'.
 		'GToolkit-Phlow'.
 		'GToolkit-Phlow-Rust'.
-		'GToolkit-Utility-System'.
 		'Kernel'.
 		'Multilingual-Encodings'.
 		'System-Platforms'.
@@ -47,5 +48,11 @@ ManifestGToolkitEditor class >> mustOnlyDependOn [
 		'Transcript-NonInteractive'.
 		'UnifiedFFI'.
 		'Winit'.
-		'Zinc-Character-Encoding-Core'}
+		'Zinc-Character-Encoding-Core'.
+	}
+]
+
+{ #category : 'testing' }
+ManifestGToolkitEditor class >> shouldValidateBaseline [
+	^ true
 ]

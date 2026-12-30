@@ -163,7 +163,7 @@ GtTextEditorTimelineRecorder >> runDuring: aBlock [
 	self start.
 	^ [ [ executionResult := aBlock value ]
 		onErrorDo: [ :anError | 
-			executionResult := GtSystemUtility freeze: anError.
+			executionResult := GtExampleExceptionReporter freeze: anError.
 			executionResult tag: self.
 			anError tag: self.
 			anError pass ] ] ensure: [ self stop ]

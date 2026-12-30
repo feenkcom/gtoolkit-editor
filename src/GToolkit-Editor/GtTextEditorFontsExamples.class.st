@@ -26,6 +26,37 @@ Class {
 	#tag : 'Library'
 }
 
+{ #category : 'examples' }
+GtTextEditorFontsExamples >> changingDefaultFontSizeUpdatesLayout [
+	<gtExample>
+	<return: #GtTextEditorElement>
+	| anEditor aContainer aSpace aPreviousHeight |
+	anEditor := GtTextEditorElement new
+			defaultFont: BlTheme default editor defaultCodeFont;
+			text: 'hello world' asRopedText;
+			vFitContent;
+			hMatchParent;
+			yourself.
+	aContainer := BlElement new
+			size: 400 @ 300;
+			addChild: anEditor;
+			yourself.
+	aSpace := BlSpace new.
+	aSpace root addChild: aContainer.
+	10
+		timesRepeat: [ aSpace
+				requestNextPulse;
+				processPulse.
+			20 milliSeconds wait ].
+	aPreviousHeight := anEditor measuredExtent y.
+	anEditor defaultFontSize: 40.
+	10
+		timesRepeat: [ aSpace processPulse.
+			20 milliSeconds wait ].
+	self assert: anEditor measuredExtent y > aPreviousHeight.
+	^ anEditor
+]
+
 { #category : 'accessing - parameters' }
 GtTextEditorFontsExamples >> characterCount [
 	^ 200
@@ -50,6 +81,40 @@ GtTextEditorFontsExamples >> defaultFontTextConvertsForRustEditor [
 		forTheme: BlTheme default
 		during: [ :anExternalText | self assert: anExternalText asString equals: aText asString ].
 	^ aText
+]
+
+{ #category : 'examples' }
+GtTextEditorFontsExamples >> editorInListWithInheritedFontSizeSettles [
+	<gtExample>
+	<return: #BrSimpleList>
+	| anEditor aList aSpace aLog |
+	aList := BrSimpleList new.
+	aList
+		itemStencil: [ anEditor := GtTextEditorElement new
+					defaultFont: BlTheme default editor defaultCodeFont;
+					text: 'hello world' asRopedText;
+					vFitContent;
+					hMatchParent;
+					yourself ].
+	aList items: #(1).
+	aList size: 400 @ 300.
+	aSpace := BlSpace new.
+	aSpace fontSizeScale: 1.
+	aSpace root addChild: aList.
+	10
+		timesRepeat: [ aSpace
+				requestNextPulse;
+				processPulse.
+			20 milliSeconds wait ].
+	self assert: anEditor measuredExtent y > 0.
+	aLog := MemoryLogger new.
+	aLog
+		runFor: GtTextEditorRequestLayoutSignal
+		during: [ 10
+				timesRepeat: [ aSpace processPulse.
+					20 milliSeconds wait ] ].
+	self assert: aLog recordings size equals: 0.
+	^ aList
 ]
 
 { #category : 'accessing - parameters' }

@@ -189,7 +189,7 @@ GtTextEditorElement >> addHighlight: aBrTextHighlight overRange: aGtTextEditorRa
 
 { #category : 'private' }
 GtTextEditorElement >> applyDefaultFont: aFont [
-	| aBuilder |
+	| aBuilder isNameChanged isSizeChanged |
 	aBuilder := BlTextFontAndStyleBuilder new.
 	aBuilder defaultFont: (aFont blocResolveFontForTheme: self theme).
 	self userData
@@ -198,10 +198,10 @@ GtTextEditorElement >> applyDefaultFont: aFont [
 	self userData
 		at: #textEditorDefaultFontSize
 		ifPresent: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aBuilder ].
-	editorHandle
-		defaultFontName: aBuilder resolvedFontFamilyName;
-		defaultFontSize: aBuilder resolvedFontSize value.
-	self requestLayout.
+	isNameChanged := self sendDefaultFontName: aBuilder resolvedFontFamilyName.
+	isSizeChanged := self sendDefaultFontSize: aBuilder resolvedFontSize value.
+	(isNameChanged or: [ isSizeChanged ]) ifFalse: [ ^ self ].	"Not needed, as #onEditorLayoutReady: requests a layout when the extent changes.
+	https://github.com/feenkcom/gtoolkit-editor/issues/31"	"self requestLayout."
 	self invalidate
 ]
 
@@ -283,7 +283,7 @@ GtTextEditorElement >> defaultFont: aFont [
 { #category : 'accessing' }
 GtTextEditorElement >> defaultFontName: aFontFamilyName [
 	self userData at: #textEditorDefaultFontName put: aFontFamilyName.
-	editorHandle defaultFontName: aFontFamilyName
+	self sendDefaultFontName: aFontFamilyName
 ]
 
 { #category : 'accessing' }
@@ -291,7 +291,7 @@ GtTextEditorElement >> defaultFontSize: aFontSize [
 	self userData
 		at: #textEditorDefaultFontSize
 		put: (BlFontSizeDefaultAttribute size: aFontSize).
-	editorHandle defaultFontSize: aFontSize
+	self sendDefaultFontSize: aFontSize
 ]
 
 { #category : 'accessing' }
@@ -382,7 +382,7 @@ GtTextEditorElement >> fontSizeProperty: aProperty [
 	self userData
 		at: #textEditorDefaultFont
 		ifPresent: [ :aFont | self applyDefaultFont: aFont ]
-		ifAbsent: [ editorHandle defaultFontSize: aProperty fontSize value ]
+		ifAbsent: [ self sendDefaultFontSize: aProperty fontSize value ]
 ]
 
 { #category : 'gt - extensions' }
@@ -1518,6 +1518,26 @@ GtTextEditorElement >> selectedStringAndIntervalDo: aSelectedTextBlock orCursorP
 						aTextSize. 
 						aDocumentId. 
 						aCaretOffset } ] ]
+]
+
+{ #category : 'private' }
+GtTextEditorElement >> sendDefaultFontName: aFontFamilyName [
+	<return: #Boolean>
+	(self userData at: #textEditorSentFontName ifAbsent: [ nil ]) = aFontFamilyName
+		ifTrue: [ ^ false ].
+	self userData at: #textEditorSentFontName put: aFontFamilyName.
+	editorHandle defaultFontName: aFontFamilyName.
+	^ true
+]
+
+{ #category : 'private' }
+GtTextEditorElement >> sendDefaultFontSize: aFontSize [
+	<return: #Boolean>
+	(self userData at: #textEditorSentFontSize ifAbsent: [ nil ]) = aFontSize
+		ifTrue: [ ^ false ].
+	self userData at: #textEditorSentFontSize put: aFontSize.
+	editorHandle defaultFontSize: aFontSize.
+	^ true
 ]
 
 { #category : 'styling' }

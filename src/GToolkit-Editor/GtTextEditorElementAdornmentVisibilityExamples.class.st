@@ -12,6 +12,18 @@ Class {
 	#tag : 'Examples'
 }
 
+{ #category : 'private' }
+GtTextEditorElementAdornmentVisibilityExamples >> dynamicOffsetLayersIn: aLayer [
+	| theLayers |
+	theLayers := OrderedCollection new.
+	(aLayer isKindOf: BlCompositionDynamicOffsetLayer)
+		ifTrue: [ theLayers add: aLayer ].
+	(aLayer respondsTo: #layers)
+		ifTrue: [ aLayer layers
+				do: [ :each | theLayers addAll: (self dynamicOffsetLayersIn: each) ] ].
+	^ theLayers
+]
+
 { #category : 'examples' }
 GtTextEditorElementAdornmentVisibilityExamples >> elementWithCollapsedToggleAdornment [
 	<gtExample>
@@ -82,6 +94,30 @@ GtTextEditorElementAdornmentVisibilityExamples >> elementWithCollapsedToggleAdor
 		play.
 
 	^ aScripter
+]
+
+{ #category : 'examples' }
+GtTextEditorElementAdornmentVisibilityExamples >> paintedAdornmentKeepsItsOffsetPayload [
+	"The native layer clones the payload only at composition time, after painting has finished."
+
+	<gtExample>
+	| anElement aRootLayer aPainter theAdornmentLayers |
+	GtTextEditorLibrary canRunExamples ifFalse: [ ^ nil ].
+
+	anElement := self elementWithCollapsedToggleAdornment element.
+	aRootLayer := BlCompositionOffsetLayer new.
+	aPainter := BlCompositionLayeredPainter new
+			containerLayer: aRootLayer;
+			bounds: (0 @ 0 extent: anElement extent);
+			yourself.
+	anElement paintMeAndChildrenOn: aPainter offset: 0 @ 0.
+	aPainter stopRecording.
+
+	theAdornmentLayers := self dynamicOffsetLayersIn: aRootLayer.
+	self assert: theAdornmentLayers size equals: 1.
+	self assert: (theAdornmentLayers first instVarNamed: #payload) isNull not.
+
+	^ aRootLayer
 ]
 
 { #category : 'examples' }

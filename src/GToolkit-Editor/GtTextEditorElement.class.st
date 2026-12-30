@@ -1268,7 +1268,10 @@ GtTextEditorElement >> onThemeChanged [
 
 { #category : 'painting' }
 GtTextEditorElement >> paintMeAndChildrenOn: aCompositorPainter offset: anOffset [
-	| viewportOffset textureExtent externalMethods  |
+	"An adornment's offset payload is not released explicitly: its layer passes it to the native side
+	only at composition time. It is auto released once garbage collected."
+
+	| viewportOffset textureExtent externalMethods |
 	self errorHandler
 		with: self
 		do: [ self paintOn: aCompositorPainter offset: anOffset ]
@@ -1281,13 +1284,10 @@ GtTextEditorElement >> paintMeAndChildrenOn: aCompositorPainter offset: anOffset
 	viewportOffset := 0 @ (viewportTop ifNil: [ 0.0 ]).
 
 	textureExtent := self extent - viewportOffset.
-	(textureExtent x > 10000
-		or: [ textureExtent y > 10000 ])
-			ifTrue: [ 
-				^ self ].
+	(textureExtent x > 10000 or: [ textureExtent y > 10000 ]) ifTrue: [ ^ self ].
 
 	externalMethods := GtTextEditorExternalMethods current.
-	
+
 	aCompositorPainter
 		pushLayer: (BlCompositionOffsetLayer new
 				offset: anOffset + viewportOffset;
@@ -1308,22 +1308,18 @@ GtTextEditorElement >> paintMeAndChildrenOn: aCompositorPainter offset: anOffset
 			aChildElement userData
 				at: #editorAdornmentId
 				ifPresent: [ :anAdornmentTag | 
-					| anAdornmentPayload |
-					anAdornmentPayload := GtTextEditorAdornmentDynamicOffsetPayload
-						fromEditorHandle: editorHandle
-						adornmentTag: anAdornmentTag.
-					[ aChildPainter
+					aChildPainter
 						pushLayer: (BlCompositionDynamicOffsetLayer new
-										setOffsetFn: externalMethods offsetFn
-										payload: anAdornmentPayload
-										cloneFn: externalMethods payloadCloneFn
-										freeFn: externalMethods payloadFreeFn)
+								setOffsetFn: externalMethods offsetFn
+								payload: (GtTextEditorAdornmentDynamicOffsetPayload
+										fromEditorHandle: editorHandle
+										adornmentTag: anAdornmentTag)
+								cloneFn: externalMethods payloadCloneFn
+								freeFn: externalMethods payloadFreeFn)
 						offset: aChildOffset - aChildElement position
 						bounds: self invalidationBounds
 						compositing: aChildElement compositingMode
-						thenPaint: [ :aNewPainter :aNewOffset |
-							aChildElement fullPaintOn: aNewPainter offset: aNewOffset ] ]
-					ensure: [ anAdornmentPayload release ] ] ]
+						thenPaint: [ :aNewPainter :aNewOffset | aChildElement fullPaintOn: aNewPainter offset: aNewOffset ] ] ]
 ]
 
 { #category : 'api - editing' }

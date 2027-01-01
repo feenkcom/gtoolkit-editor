@@ -29,13 +29,13 @@ BaselineOfGToolkitEditor >> baseline: spec [
 				spec repository: 'github://feenkcom/gt4phlow-rs:v0.6.27/src' ].
 		spec
 			baseline: 'Brick' with: [
-				spec repository: 'github://feenkcom/Brick:v0.9.245/src' ].
+				spec repository: 'github://feenkcom/Brick:v0.9.246/src' ].
 		spec
 			baseline: 'GToolkitCompleter' with: [
-				spec repository: 'github://feenkcom/gtoolkit-completer:v0.9.248/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-completer:v0.9.249/src' ].
 		spec
 			baseline: 'GToolkitPhlow' with: [
-				spec repository: 'github://feenkcom/gtoolkit-phlow:v0.9.292/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-phlow:v0.9.293/src' ].
 		spec
 			baseline: 'GToolkitExamplesEngine' with: [
 				spec repository: 'github://feenkcom/gtoolkit-examples:v0.8.168/src' ].

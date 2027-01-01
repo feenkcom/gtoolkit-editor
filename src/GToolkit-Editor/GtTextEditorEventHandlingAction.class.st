@@ -70,7 +70,7 @@ GtTextEditorEventHandlingAction class >> primNewNotifyEmbedder [
 
 { #category : 'private - ffi' }
 GtTextEditorEventHandlingAction class >> primNewRemoveAttribute: anAttributeTag overMarker: aMarkerAttributeTag [
-	^ self ffiCall: #(void* event_handling_action_new_add_attributes(
+	^ self ffiCall: #(void* event_handling_action_new_remove_attributes(
 		uint64 aMarkerAttributeTag,
 		uint64 anAttributeTag))
 ]
